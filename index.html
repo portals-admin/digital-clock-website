@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Digital Clock</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #fff;
+            margin-bottom: 30px;
+            font-size: 1.5rem;
+            font-weight: 300;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .clock-display {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.05) 100%);
+            padding: 40px 30px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .time {
+            font-size: 4rem;
+            font-weight: 700;
+            color: #fff;
+            font-family: 'Monaco', 'Courier New', monospace;
+            letter-spacing: 3px;
+            text-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            line-height: 1.1;
+        }
+
+        .period {
+            font-size: 1.5rem;
+            color: rgba(255, 255, 255, 0.8);
+            margin-top: 10px;
+            font-weight: 500;
+            letter-spacing: 1px;
+        }
+
+        .date-info {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            letter-spacing: 0.5px;
+        }
+
+        .timezone-info {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.95rem;
+            margin-bottom: 20px;
+        }
+
+        .additional-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .info-box {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            backdrop-filter: blur(5px);
+        }
+
+        .info-label {
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.6);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        .info-value {
+            font-size: 1.3rem;
+            color: #fff;
+            font-weight: 600;
+            font-family: 'Monaco', 'Courier New', monospace;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 25px;
+            }
+
+            h1 {
+                font-size: 1.2rem;
+                margin-bottom: 20px;
+            }
+
+            .clock-display {
+                padding: 30px 20px;
+                margin-bottom: 20px;
+            }
+
+            .time {
+                font-size: 3rem;
+                letter-spacing: 2px;
+            }
+
+            .period {
+                font-size: 1.2rem;
+                margin-top: 8px;
+            }
+
+            .date-info {
+                font-size: 0.95rem;
+            }
+
+            .additional-info {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+
+            .info-box {
+                padding: 12px;
+            }
+
+            .info-value {
+                font-size: 1.1rem;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .time {
+                font-size: 2.5rem;
+            }
+
+            .period {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Digital Clock</h1>
+
+        <div class="timezone-info">
+            <span id="timezone"></span>
+        </div>
+
+        <div class="clock-display">
+            <div class="time" id="clock">00:00:00</div>
+            <div class="period" id="period">AM</div>
+        </div>
+
+        <div class="date-info" id="date">Loading...</div>
+
+        <div class="additional-info">
+            <div class="info-box">
+                <div class="info-label">Day of Week</div>
+                <div class="info-value" id="dayOfWeek">-</div>
+            </div>
+            <div class="info-box">
+                <div class="info-label">Week Number</div>
+                <div class="info-value" id="weekNumber">-</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function updateClock() {
+            const now = new Date();
+
+            // Format time
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            const timeString = `${hours}:${minutes}:${seconds}`;
+
+            // Update clock display
+            document.getElementById('clock').textContent = timeString;
+
+            // Update AM/PM
+            const period = now.getHours() >= 12 ? 'PM' : 'AM';
+            document.getElementById('period').textContent = period;
+
+            // Format date
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            const dateString = now.toLocaleDateString('en-US', options);
+            document.getElementById('date').textContent = dateString;
+
+            // Get day of week
+            const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+            document.getElementById('dayOfWeek').textContent = days[now.getDay()];
+
+            // Calculate week number
+            const firstDay = new Date(now.getFullYear(), 0, 1);
+            const dayOfYear = Math.floor((now - firstDay) / (24 * 60 * 60 * 1000));
+            const weekNumber = Math.ceil((dayOfYear + firstDay.getDay() + 1) / 7);
+            document.getElementById('weekNumber').textContent = weekNumber;
+        }
+
+        function updateTimezone() {
+            const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+            document.getElementById('timezone').textContent = `Timezone: ${timezone}`;
+        }
+
+        // Initial updates
+        updateClock();
+        updateTimezone();
+
+        // Update clock every second
+        setInterval(updateClock, 1000);
+    </script>
+</body>
+</html>
