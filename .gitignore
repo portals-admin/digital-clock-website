@@ -1,0 +1,9 @@
+node_modules/
+dist/
+build/
+.next/
+.env
+CLAUDE.md
+PORTALS.md
+TROUBLESHOOTING.md
+TEMPLATES.md
